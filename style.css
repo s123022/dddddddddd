@@ -7,11 +7,6 @@
   --muted: #879184;
   --line: #e8eee4;
   --white: #ffffff;
-  --school: #dcebd4;
-  --club: #f5e8b9;
-  --game: #dce8f7;
-  --personal: #e9e0f4;
-  --other: #f4dfd8;
 }
 
 * {
@@ -129,14 +124,13 @@ h2 {
 }
 
 .calendar-day {
-  position: relative;
   display: flex;
   min-width: 0;
-  min-height: 64px;
+  min-height: 112px;
   flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 2px 5px;
+  align-items: stretch;
+  gap: 5px;
+  padding: 7px 5px;
   border: 1px solid transparent;
   border-radius: 11px;
   background: transparent;
@@ -164,6 +158,7 @@ h2 {
   display: grid;
   width: 29px;
   height: 29px;
+  flex-shrink: 0;
   place-items: center;
   border: 1px solid transparent;
   border-radius: 50%;
@@ -175,40 +170,49 @@ h2 {
   color: white;
 }
 
-.event-dots {
-  display: flex;
-  min-height: 6px;
-  justify-content: center;
+/* カレンダー内の予定 */
+
+.calendar-events {
+  display: grid;
+  width: 100%;
   gap: 3px;
+  text-align: left;
 }
 
-.dot {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  flex: 0 0 7px;
-  border-radius: 50%;
+.calendar-event {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  padding: 3px 4px;
+  border: 0;
+  border-radius: 4px;
+  font-size: 10px;
+  line-height: 1.4;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.dot.school, .event-mark.school {
-  background: #9cbd8d;
+.calendar-event.club {
+  background: #fce5e5;
+  color: #bd4444;
 }
 
-.dot.club, .event-mark.club {
-  background: #dfc56c;
+.calendar-event.assignment {
+  background: #e3eefc;
+  color: #356eb5;
 }
 
-.dot.game, .event-mark.game {
-  background: #91afd7;
+.calendar-event.other {
+  background: #e5f1e1;
+  color: #496b43;
 }
 
-.dot.personal, .event-mark.personal {
-  background: #b6a1d2;
+.calendar-event:hover {
+  filter: brightness(.96);
 }
 
-.dot.other, .event-mark.other {
-  background: #d9a394;
-}
+/* カテゴリー一覧 */
 
 .legend {
   display: flex;
@@ -226,6 +230,28 @@ h2 {
   align-items: center;
   gap: 5px;
 }
+
+.dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  border-radius: 50%;
+}
+
+.dot.club {
+  background: #e66b6b;
+}
+
+.dot.assignment {
+  background: #6498df;
+}
+
+.dot.other {
+  background: #83ad75;
+}
+
+/* 予定一覧 */
 
 .selected-date-label {
   margin: 13px 0 10px;
@@ -267,9 +293,21 @@ h2 {
 }
 
 .event-mark {
-  width: 4px;
-  flex: 0 0 4px;
+  width: 5px;
+  flex: 0 0 5px;
   border-radius: 8px;
+}
+
+.event-mark.club {
+  background: #e66b6b;
+}
+
+.event-mark.assignment {
+  background: #6498df;
+}
+
+.event-mark.other {
+  background: #83ad75;
 }
 
 .event-main {
@@ -280,7 +318,6 @@ h2 {
 .event-time {
   color: var(--muted);
   font-size: 11px;
-  font-variant-numeric: tabular-nums;
 }
 
 .event-name {
@@ -298,24 +335,19 @@ h2 {
   font-size: 10px;
 }
 
-.category-label.school {
-  background: var(--school);
-}
-
 .category-label.club {
-  background: var(--club);
+  background: #fce5e5;
+  color: #bd4444;
 }
 
-.category-label.game {
-  background: var(--game);
-}
-
-.category-label.personal {
-  background: var(--personal);
+.category-label.assignment {
+  background: #e3eefc;
+  color: #356eb5;
 }
 
 .category-label.other {
-  background: var(--other);
+  background: #e5f1e1;
+  color: #496b43;
 }
 
 .edit-button, .delete-button, .text-button {
@@ -334,6 +366,8 @@ h2 {
   font-size: 13px;
   text-align: center;
 }
+
+/* 予定入力フォーム */
 
 .event-form {
   margin-top: 18px;
@@ -357,7 +391,7 @@ h2 {
   color: var(--muted);
 }
 
-.event-form label, .todo-form label:not(.visually-hidden) {
+.event-form label {
   display: block;
   margin: 0 0 6px;
   color: #697565;
@@ -392,10 +426,6 @@ h2 {
   margin-top: 13px;
 }
 
-.form-grid label {
-  margin-top: 0;
-}
-
 .form-error {
   min-height: 17px;
   margin: 9px 0 0;
@@ -418,6 +448,8 @@ h2 {
   color: #b45b51;
   font-size: 12px;
 }
+
+/* ToDo */
 
 .todo-form {
   display: flex;
@@ -490,16 +522,17 @@ footer {
   }
 
   .calendar-day {
-    min-height: 54px;
-    padding-top: 5px;
+    min-height: 92px;
+    padding: 5px 2px;
+  }
+
+  .calendar-event {
+    padding: 3px 2px;
+    font-size: 9px;
   }
 
   .weekdays, .calendar-grid {
     gap: 2px;
-  }
-
-  .legend {
-    gap: 9px 11px;
   }
 
   .day-heading-row {
