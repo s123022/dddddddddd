@@ -18,10 +18,13 @@ body {
   padding: 32px 18px 48px;
   background: #f6f8f4;
   color: var(--ink);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans JP", sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+    "Noto Sans JP", sans-serif;
 }
 
-button, input, select {
+button,
+input,
+select {
   font: inherit;
 }
 
@@ -34,6 +37,8 @@ button {
   margin: 0 auto;
 }
 
+/* ヘッダー */
+
 .app-header {
   display: flex;
   align-items: center;
@@ -41,12 +46,29 @@ button {
   margin: 0 0 24px 4px;
 }
 
-.app-icon {
-  width: 46px;
-  height: 46px;
+/* 鹿の画像サイズを固定 */
+.app-header .app-icon {
+  display: block;
+  width: 46px !important;
+  height: 46px !important;
+  min-width: 46px;
+  max-width: 46px;
+  min-height: 46px;
+  max-height: 46px;
+  flex: 0 0 46px;
+  object-fit: contain;
 }
 
-.eyebrow, .section-kicker {
+/* ヘッダーの文字サイズを固定 */
+.app-header h1 {
+  margin: 0;
+  font-size: 25px !important;
+  line-height: 1.3;
+  letter-spacing: -.03em;
+}
+
+.eyebrow,
+.section-kicker {
   margin: 0 0 4px;
   color: var(--green);
   font-size: 10px;
@@ -54,18 +76,16 @@ button {
   letter-spacing: .15em;
 }
 
-h1 {
-  margin: 0;
-  font-size: 25px;
-  letter-spacing: -.03em;
-}
-
 h2 {
   margin: 0;
   font-size: 19px;
 }
 
-.calendar-card, .day-card, .todo-card {
+/* カード共通 */
+
+.calendar-card,
+.day-card,
+.todo-card {
   margin-bottom: 18px;
   padding: 22px;
   border: 1px solid #edf1e9;
@@ -74,7 +94,11 @@ h2 {
   box-shadow: 0 5px 18px rgba(63, 83, 55, .045);
 }
 
-.calendar-top, .day-heading-row, .form-title-row {
+/* カレンダー上部 */
+
+.calendar-top,
+.day-heading-row,
+.form-title-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -105,7 +129,10 @@ h2 {
   line-height: 1;
 }
 
-.weekdays, .calendar-grid {
+/* 曜日 */
+
+.weekdays,
+.calendar-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 5px;
@@ -122,6 +149,8 @@ h2 {
 .weekdays span:first-child {
   color: #c28a82;
 }
+
+/* 日付 */
 
 .calendar-day {
   display: flex;
@@ -175,7 +204,7 @@ h2 {
 .calendar-events {
   display: grid;
   width: 100%;
-  gap: 3px;
+  gap: 4px;
   text-align: left;
 }
 
@@ -183,11 +212,11 @@ h2 {
   display: block;
   width: 100%;
   overflow: hidden;
-  padding: 3px 4px;
+  padding: 4px 5px;
   border: 0;
-  border-radius: 4px;
+  border-radius: 5px;
   font-size: 10px;
-  line-height: 1.4;
+  line-height: 1.5;
   text-align: left;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -251,7 +280,7 @@ h2 {
   background: #83ad75;
 }
 
-/* 予定一覧 */
+/* 選択した日の予定 */
 
 .selected-date-label {
   margin: 13px 0 10px;
@@ -274,7 +303,8 @@ h2 {
   background: var(--green-dark);
 }
 
-.event-list, .todo-list {
+.event-list,
+.todo-list {
   display: grid;
   gap: 9px;
   margin: 0;
@@ -350,7 +380,9 @@ h2 {
   color: #496b43;
 }
 
-.edit-button, .delete-button, .text-button {
+.edit-button,
+.delete-button,
+.text-button {
   align-self: center;
   padding: 6px 9px;
   border: 0;
@@ -399,7 +431,9 @@ h2 {
   font-weight: 700;
 }
 
-.event-form input, .event-form select, .todo-form input {
+.event-form input,
+.event-form select,
+.todo-form input {
   width: 100%;
   min-width: 0;
   height: 41px;
@@ -491,6 +525,8 @@ h2 {
   color: #a77c70;
 }
 
+/* フッター */
+
 footer {
   padding: 7px 0;
   color: #9aa395;
@@ -511,12 +547,16 @@ footer {
   display: none !important;
 }
 
+/* スマートフォン対応 */
+
 @media (max-width: 520px) {
   body {
     padding: 20px 11px 35px;
   }
 
-  .calendar-card, .day-card, .todo-card {
+  .calendar-card,
+  .day-card,
+  .todo-card {
     padding: 16px 13px;
     border-radius: 15px;
   }
@@ -531,7 +571,8 @@ footer {
     font-size: 9px;
   }
 
-  .weekdays, .calendar-grid {
+  .weekdays,
+  .calendar-grid {
     gap: 2px;
   }
 
@@ -546,5 +587,16 @@ footer {
 
   .form-grid {
     gap: 11px 8px;
+  }
+
+  /* スマートフォンでもヘッダーの大きさを維持 */
+  .app-header .app-icon {
+    width: 46px !important;
+    height: 46px !important;
+    flex-basis: 46px;
+  }
+
+  .app-header h1 {
+    font-size: 25px !important;
   }
 }
