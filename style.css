@@ -46,9 +46,25 @@ button {
   margin: 0 0 24px 4px;
 }
 
-.app-icon {
-  width: 46px;
-  height: 46px;
+/* 鹿の画像サイズを固定 */
+.app-header .app-icon {
+  display: block;
+  width: 46px !important;
+  height: 46px !important;
+  min-width: 46px;
+  max-width: 46px;
+  min-height: 46px;
+  max-height: 46px;
+  flex: 0 0 46px;
+  object-fit: contain;
+}
+
+/* ヘッダーの文字サイズを固定 */
+.app-header h1 {
+  margin: 0;
+  font-size: 25px !important;
+  line-height: 1.3;
+  letter-spacing: -.03em;
 }
 
 .eyebrow,
@@ -58,12 +74,6 @@ button {
   font-size: 10px;
   font-weight: 800;
   letter-spacing: .15em;
-}
-
-h1 {
-  margin: 0;
-  font-size: 25px;
-  letter-spacing: -.03em;
 }
 
 h2 {
@@ -577,5 +587,16 @@ footer {
 
   .form-grid {
     gap: 11px 8px;
+  }
+
+  /* スマートフォンでもヘッダーの大きさを維持 */
+  .app-header .app-icon {
+    width: 46px !important;
+    height: 46px !important;
+    flex-basis: 46px;
+  }
+
+  .app-header h1 {
+    font-size: 25px !important;
   }
 }
