@@ -1,29 +1,36 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#edf5e9">
   <title>My Schedule</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="script.js" defer></script>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./script.js" defer></script>
 </head>
 <body>
   <main class="app">
+
     <header class="app-header">
-      <img class="app-icon" src="image/todo.svg" alt="">
+      <img
+        class="app-icon"
+        src="./image/todo.svg"
+        alt="鹿のイラスト"
+      >
       <div>
         <p class="eyebrow">YOUR DAYS, ORGANIZED</p>
         <h1>My Schedule</h1>
       </div>
     </header>
 
+    <!-- カレンダー -->
     <section class="calendar-card">
       <div class="calendar-top">
         <div>
           <p class="section-kicker">CALENDAR</p>
           <h2>カレンダー</h2>
         </div>
+
         <div class="month-controls">
           <button type="button" id="prev-month" class="icon-button">‹</button>
           <strong id="month-label"></strong>
@@ -32,8 +39,13 @@
       </div>
 
       <div class="weekdays">
-        <span>日</span><span>月</span><span>火</span>
-        <span>水</span><span>木</span><span>金</span><span>土</span>
+        <span>日</span>
+        <span>月</span>
+        <span>火</span>
+        <span>水</span>
+        <span>木</span>
+        <span>金</span>
+        <span>土</span>
       </div>
 
       <div id="calendar-grid" class="calendar-grid"></div>
@@ -45,30 +57,43 @@
       </div>
     </section>
 
+    <!-- 選択した日の予定 -->
     <section class="day-card">
       <div class="day-heading-row">
         <div>
           <p class="section-kicker">DAILY PLAN</p>
           <h2>選択した日の予定</h2>
         </div>
+
         <button type="button" id="add-event-button" class="primary-button">
           ＋ 予定を追加
         </button>
       </div>
 
       <p id="selected-date-label" class="selected-date-label"></p>
-      <ul id="event-list" class="event-list"></ul>
-      <p id="event-empty" class="empty-message">この日の予定はありません。</p>
 
+      <ul id="event-list" class="event-list"></ul>
+      <p id="event-empty" class="empty-message">
+        この日の予定はありません。
+      </p>
+
+      <!-- 予定入力フォーム -->
       <form id="event-form" class="event-form" hidden>
         <div class="form-title-row">
           <h3 id="event-form-heading">予定を追加</h3>
-          <button type="button" id="cancel-event-button" class="text-button">閉じる</button>
+          <button type="button" id="cancel-event-button" class="text-button">
+            閉じる
+          </button>
         </div>
 
         <label for="event-title">予定のタイトル</label>
-        <input id="event-title" type="text" maxlength="100"
-          placeholder="例：数学の課題" required>
+        <input
+          id="event-title"
+          type="text"
+          maxlength="100"
+          placeholder="例：数学の課題"
+          required
+        >
 
         <div class="form-grid">
           <div>
@@ -99,14 +124,23 @@
         <p id="event-error" class="form-error" role="alert"></p>
 
         <div class="form-actions">
-          <button type="button" id="delete-event-button" class="danger-button" hidden>
+          <button
+            type="button"
+            id="delete-event-button"
+            class="danger-button"
+            hidden
+          >
             削除
           </button>
-          <button type="submit" class="primary-button">保存する</button>
+
+          <button type="submit" class="primary-button">
+            保存する
+          </button>
         </div>
       </form>
     </section>
 
+    <!-- ToDoリスト -->
     <section class="todo-card">
       <div class="day-heading-row">
         <div>
@@ -116,17 +150,34 @@
       </div>
 
       <form id="todo-form" class="todo-form">
-        <label class="visually-hidden" for="todo-input">やること</label>
-        <input id="todo-input" type="text" maxlength="100"
-          placeholder="やることを入力" required>
-        <button type="submit" class="primary-button">追加</button>
+        <label class="visually-hidden" for="todo-input">
+          やること
+        </label>
+
+        <input
+          id="todo-input"
+          type="text"
+          maxlength="100"
+          placeholder="やることを入力"
+          required
+        >
+
+        <button type="submit" class="primary-button">
+          追加
+        </button>
       </form>
 
       <ul id="todo-list" class="todo-list"></ul>
-      <p id="empty-message" class="empty-message">ToDoはありません。</p>
+
+      <p id="empty-message" class="empty-message">
+        ToDoはありません。
+      </p>
     </section>
 
-    <footer>予定とToDoは、このブラウザに保存されます。</footer>
+    <footer>
+      予定とToDoは、このブラウザに保存されます。
+    </footer>
+
   </main>
 </body>
 </html>
