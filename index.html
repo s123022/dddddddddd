@@ -18,42 +18,42 @@
       </div>
     </header>
 
-    <section class="calendar-card" aria-labelledby="calendar-heading">
+    <section class="calendar-card">
       <div class="calendar-top">
         <div>
           <p class="section-kicker">CALENDAR</p>
-          <h2 id="calendar-heading">カレンダー</h2>
+          <h2>カレンダー</h2>
         </div>
         <div class="month-controls">
-          <button type="button" id="prev-month" class="icon-button" aria-label="前の月">‹</button>
+          <button type="button" id="prev-month" class="icon-button">‹</button>
           <strong id="month-label"></strong>
-          <button type="button" id="next-month" class="icon-button" aria-label="次の月">›</button>
+          <button type="button" id="next-month" class="icon-button">›</button>
         </div>
       </div>
 
-      <div class="weekdays" aria-hidden="true">
+      <div class="weekdays">
         <span>日</span><span>月</span><span>火</span>
         <span>水</span><span>木</span><span>金</span><span>土</span>
       </div>
 
-      <div id="calendar-grid" class="calendar-grid" aria-label="月間カレンダー"></div>
+      <div id="calendar-grid" class="calendar-grid"></div>
 
-      <div class="legend" aria-label="カテゴリー">
-        <span><i class="dot school"></i>学校</span>
+      <div class="legend">
         <span><i class="dot club"></i>部活</span>
-        <span><i class="dot game"></i>試合・行事</span>
-        <span><i class="dot personal"></i>プライベート</span>
+        <span><i class="dot assignment"></i>課題</span>
         <span><i class="dot other"></i>その他</span>
       </div>
     </section>
 
-    <section class="day-card" aria-labelledby="day-heading">
+    <section class="day-card">
       <div class="day-heading-row">
         <div>
           <p class="section-kicker">DAILY PLAN</p>
-          <h2 id="day-heading">選択した日の予定</h2>
+          <h2>選択した日の予定</h2>
         </div>
-        <button type="button" id="add-event-button" class="primary-button">＋ 予定を追加</button>
+        <button type="button" id="add-event-button" class="primary-button">
+          ＋ 予定を追加
+        </button>
       </div>
 
       <p id="selected-date-label" class="selected-date-label"></p>
@@ -67,27 +67,29 @@
         </div>
 
         <label for="event-title">予定のタイトル</label>
-        <input id="event-title" type="text" maxlength="100" placeholder="例：数学の課題" required>
+        <input id="event-title" type="text" maxlength="100"
+          placeholder="例：数学の課題" required>
 
         <div class="form-grid">
           <div>
             <label for="event-date">日付</label>
             <input id="event-date" type="date" required>
           </div>
+
           <div>
             <label for="event-category">カテゴリー</label>
-            <select id="event-category">
-              <option value="school">学校</option>
+            <select id="event-category" required>
               <option value="club">部活</option>
-              <option value="game">試合・行事</option>
-              <option value="personal">プライベート</option>
+              <option value="assignment">課題</option>
               <option value="other">その他</option>
             </select>
           </div>
+
           <div>
             <label for="event-start">開始時間</label>
             <input id="event-start" type="time" required>
           </div>
+
           <div>
             <label for="event-end">終了時間</label>
             <input id="event-end" type="time" required>
@@ -97,23 +99,26 @@
         <p id="event-error" class="form-error" role="alert"></p>
 
         <div class="form-actions">
-          <button type="button" id="delete-event-button" class="danger-button" hidden>削除</button>
+          <button type="button" id="delete-event-button" class="danger-button" hidden>
+            削除
+          </button>
           <button type="submit" class="primary-button">保存する</button>
         </div>
       </form>
     </section>
 
-    <section class="todo-card" aria-labelledby="todo-heading">
+    <section class="todo-card">
       <div class="day-heading-row">
         <div>
           <p class="section-kicker">TO DO</p>
-          <h2 id="todo-heading">やることリスト</h2>
+          <h2>やることリスト</h2>
         </div>
       </div>
 
       <form id="todo-form" class="todo-form">
         <label class="visually-hidden" for="todo-input">やること</label>
-        <input id="todo-input" type="text" maxlength="100" placeholder="やることを入力" required>
+        <input id="todo-input" type="text" maxlength="100"
+          placeholder="やることを入力" required>
         <button type="submit" class="primary-button">追加</button>
       </form>
 
