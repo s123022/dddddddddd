@@ -1,11 +1,7 @@
+pt.js
+// カレンダー予定とToDoをブラウザ内に保存して管理します。
 const TODO_STORAGE_KEY = 'class-todo-items-v1';
 const EVENT_STORAGE_KEY = 'class-calendar-events-v1';
-
-const categories = {
-  club: '部活',
-  assignment: '課題',
-  other: 'その他'
-};
 
 const todoForm = document.getElementById('todo-form');
 const todoInput = document.getElementById('todo-input');
@@ -17,7 +13,6 @@ const monthLabel = document.getElementById('month-label');
 const selectedDateLabel = document.getElementById('selected-date-label');
 const eventList = document.getElementById('event-list');
 const eventEmpty = document.getElementById('event-empty');
-
 const eventForm = document.getElementById('event-form');
 const eventFormHeading = document.getElementById('event-form-heading');
 const eventTitleInput = document.getElementById('event-title');
@@ -28,24 +23,24 @@ const eventEndInput = document.getElementById('event-end');
 const eventError = document.getElementById('event-error');
 const deleteEventButton = document.getElementById('delete-event-button');
 
-
-// ---------- 日付の処理 ----------
+const categories = {
+  school: '学校',
+  club: '部活',
+  game: '試合・行事',
+  personal: 'プライベート',
+  other: 'その他'
+};
 
 function localDateString(date) {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
-
   return `${year}-${month}-${day}`;
 }
-
-
-// ---------- データの読み込み ----------
 
 function loadArray(key) {
   try {
     const value = JSON.parse(localStorage.getItem(key) || '[]');
-
     return Array.isArray(value) ? value : [];
   } catch {
     return [];
@@ -53,48 +48,21 @@ function loadArray(key) {
 }
 
 function createId() {
-  return crypto.randomUUID
-    ? crypto.randomUUID()
-    : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  return (
+    crypto.randomUUID
+      ? crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(16).slice(2)}`
+  );
 }
 
 let todos = loadArray(TODO_STORAGE_KEY);
 let events = loadArray(EVENT_STORAGE_KEY);
-
-// 以前のカテゴリーを新しい3種類に変換
-events = events.map(event => {
-  let category = event.category;
-
-  if (category === 'club') {
-    category = 'club';
-  } else if (
-    category === 'assignment' ||
-    category === 'school'
-  ) {
-    category = 'assignment';
-  } else {
-    category = 'other';
-  }
-
-  return { ...event, category };
-});
-
-localStorage.setItem(
-  EVENT_STORAGE_KEY,
-  JSON.stringify(events)
-);
-
-
-// ---------- 現在の状態 ----------
-
 let selectedDate = localDateString(new Date());
-
 let displayedMonth = new Date(
   new Date().getFullYear(),
   new Date().getMonth(),
   1
 );
-
 let editingEventId = null;
 
 
@@ -105,20 +73,12 @@ function renderCalendar() {
   const month = displayedMonth.getMonth();
 
   monthLabel.textContent = `${year}年${month + 1}月`;
-
   calendarGrid.replaceChildren();
 
   const firstDay = new Date(year, month, 1).getDay();
-
-  const gridStart = new Date(
-    year,
-    month,
-    1 - firstDay
-  );
-
+  const gridStart = new Date(year, month, 1 - firstDay);
   const today = localDateString(new Date());
 
-  // 6週間分の日付を表示
   for (let i = 0; i < 42; i += 1) {
     const date = new Date(
       gridStart.getFullYear(),
@@ -127,13 +87,11 @@ function renderCalendar() {
     );
 
     const dateKey = localDateString(date);
-
     const dayEvents = events.filter(
       event => event.date === dateKey
     );
 
     const button = document.createElement('button');
-
     button.type = 'button';
     button.className = 'calendar-day';
 
@@ -154,62 +112,28 @@ function renderCalendar() {
       `${year}年${date.getMonth() + 1}月${date.getDate()}日、予定${dayEvents.length}件`
     );
 
-    // 日付の数字
     const number = document.createElement('span');
-
     number.className = 'day-number';
     number.textContent = String(date.getDate());
 
-    // 予定を表示する場所
-    const eventsContainer = document.createElement('span');
+    const dots = document.createElement('span');
+    dots.className = 'event-dots';
 
-    eventsContainer.className = 'calendar-events';
+    const shownCategories = [
+      ...new Set(dayEvents.map(event => event.category))
+    ].slice(0, 4);
 
-    // 時間順に並べる
-    dayEvents
-      .slice()
-      .sort((a, b) =>
-        (a.start || '').localeCompare(b.start || '')
-      )
-      .forEach(calendarEvent => {
+    shownCategories.forEach(category => {
+      const dot = document.createElement('i');
+      dot.className = `dot ${categories[category] ? category : 'other'}`;
+      dots.append(dot);
+    });
 
-        const eventButton = document.createElement('span');
+    button.append(number, dots);
 
-        const category = categories[calendarEvent.category]
-          ? calendarEvent.category
-          : 'other';
-
-        eventButton.className =
-          `calendar-event ${category}`;
-
-        eventButton.textContent = calendarEvent.start
-          ? `${calendarEvent.start} ${calendarEvent.title}`
-          : calendarEvent.title;
-
-        eventButton.title = calendarEvent.title;
-
-        // 予定をクリックすると編集画面を開く
-        eventButton.addEventListener('click', clickEvent => {
-          clickEvent.stopPropagation();
-
-          selectedDate = dateKey;
-
-          openEventForm(calendarEvent);
-
-          renderCalendar();
-          renderEvents();
-        });
-
-        eventsContainer.append(eventButton);
-      });
-
-    button.append(number, eventsContainer);
-
-    // 日付をクリックしたとき
     button.addEventListener('click', () => {
       selectedDate = dateKey;
 
-      // 前月・翌月の日付を選択した場合も切り替える
       if (
         date.getMonth() !== displayedMonth.getMonth() ||
         date.getFullYear() !== displayedMonth.getFullYear()
@@ -222,7 +146,6 @@ function renderCalendar() {
       }
 
       closeEventForm();
-
       renderCalendar();
       renderEvents();
     });
@@ -232,12 +155,8 @@ function renderCalendar() {
 }
 
 
-// ---------- 選択した日の予定一覧 ----------
-
 function renderEvents() {
-  const [year, month, day] = selectedDate
-    .split('-')
-    .map(Number);
+  const [year, month, day] = selectedDate.split('-').map(Number);
 
   selectedDateLabel.textContent =
     `${year}年${month}月${day}日の予定`;
@@ -246,50 +165,36 @@ function renderEvents() {
 
   const dayEvents = events
     .filter(event => event.date === selectedDate)
-    .sort((a, b) =>
-      (a.start || '').localeCompare(b.start || '')
-    );
+    .sort((a, b) => (a.start || '').localeCompare(b.start || ''));
 
   dayEvents.forEach(event => {
     const item = document.createElement('li');
-
     item.className = 'event-item';
 
     const mark = document.createElement('span');
-
-    const category = categories[event.category]
-      ? event.category
-      : 'other';
-
-    mark.className = `event-mark ${category}`;
+    mark.className =
+      `event-mark ${categories[event.category] ? event.category : 'other'}`;
 
     const main = document.createElement('div');
-
     main.className = 'event-main';
 
     const time = document.createElement('div');
-
     time.className = 'event-time';
     time.textContent = `${event.start} 〜 ${event.end}`;
 
     const name = document.createElement('p');
-
     name.className = 'event-name';
     name.textContent = event.title;
 
-    const categoryLabel = document.createElement('span');
+    const category = document.createElement('span');
+    category.className =
+      `category-label ${categories[event.category] ? event.category : 'other'}`;
+    category.textContent =
+      categories[event.category] || categories.other;
 
-    categoryLabel.className =
-      `category-label ${category}`;
+    main.append(time, name, category);
 
-    categoryLabel.textContent =
-      categories[category];
-
-    main.append(time, name, categoryLabel);
-
-    // 編集ボタン
     const editButton = document.createElement('button');
-
     editButton.type = 'button';
     editButton.className = 'edit-button';
     editButton.textContent = '編集';
@@ -299,7 +204,6 @@ function renderEvents() {
     });
 
     item.append(mark, main, editButton);
-
     eventList.append(item);
   });
 
@@ -316,27 +220,13 @@ function openEventForm(event = null) {
     event ? '予定を編集' : '予定を追加';
 
   eventTitleInput.value = event ? event.title : '';
-
-  eventDateInput.value = event
-    ? event.date
-    : selectedDate;
-
-  eventCategoryInput.value = event
-    ? event.category
-    : 'other';
-
-  eventStartInput.value = event
-    ? event.start
-    : '09:00';
-
-  eventEndInput.value = event
-    ? event.end
-    : '10:00';
+  eventDateInput.value = event ? event.date : selectedDate;
+  eventCategoryInput.value = event ? event.category : 'school';
+  eventStartInput.value = event ? event.start : '09:00';
+  eventEndInput.value = event ? event.end : '10:00';
 
   eventError.textContent = '';
-
   deleteEventButton.hidden = !event;
-
   eventForm.hidden = false;
 
   eventTitleInput.focus();
@@ -345,16 +235,11 @@ function openEventForm(event = null) {
 
 function closeEventForm() {
   eventForm.hidden = true;
-
   eventForm.reset();
-
   eventError.textContent = '';
-
   editingEventId = null;
 }
 
-
-// ---------- 予定の保存 ----------
 
 function saveEvents() {
   localStorage.setItem(
@@ -367,55 +252,37 @@ function saveEvents() {
 }
 
 
-// ---------- 月の切り替え ----------
+document.getElementById('prev-month').addEventListener('click', () => {
+  displayedMonth = new Date(
+    displayedMonth.getFullYear(),
+    displayedMonth.getMonth() - 1,
+    1
+  );
 
-document
-  .getElementById('prev-month')
-  .addEventListener('click', () => {
-
-    displayedMonth = new Date(
-      displayedMonth.getFullYear(),
-      displayedMonth.getMonth() - 1,
-      1
-    );
-
-    renderCalendar();
-  });
+  renderCalendar();
+});
 
 
-document
-  .getElementById('next-month')
-  .addEventListener('click', () => {
+document.getElementById('next-month').addEventListener('click', () => {
+  displayedMonth = new Date(
+    displayedMonth.getFullYear(),
+    displayedMonth.getMonth() + 1,
+    1
+  );
 
-    displayedMonth = new Date(
-      displayedMonth.getFullYear(),
-      displayedMonth.getMonth() + 1,
-      1
-    );
-
-    renderCalendar();
-  });
+  renderCalendar();
+});
 
 
-// ---------- 予定追加ボタン ----------
-
-document
-  .getElementById('add-event-button')
-  .addEventListener('click', () => {
-    openEventForm();
-  });
+document.getElementById('add-event-button').addEventListener('click', () => {
+  openEventForm();
+});
 
 
-// ---------- 予定入力を閉じる ----------
+document.getElementById('cancel-event-button').addEventListener('click', () => {
+  closeEventForm();
+});
 
-document
-  .getElementById('cancel-event-button')
-  .addEventListener('click', () => {
-    closeEventForm();
-  });
-
-
-// ---------- 予定の登録・更新 ----------
 
 eventForm.addEventListener('submit', event => {
   event.preventDefault();
@@ -424,11 +291,9 @@ eventForm.addEventListener('submit', event => {
 
   if (!title) return;
 
-  // 終了時間の確認
   if (eventStartInput.value >= eventEndInput.value) {
     eventError.textContent =
       '終了時間は開始時間より後にしてください。';
-
     return;
   }
 
@@ -442,35 +307,23 @@ eventForm.addEventListener('submit', event => {
   };
 
   if (editingEventId) {
-
-    // 既存の予定を更新
     events = events.map(item =>
-      item.id === editingEventId
-        ? eventData
-        : item
+      item.id === editingEventId ? eventData : item
     );
-
   } else {
-
-    // 新しい予定を追加
     events.push(eventData);
   }
 
   selectedDate = eventData.date;
 
-  const [year, month] = selectedDate
-    .split('-')
-    .map(Number);
+  const [year, month] = selectedDate.split('-').map(Number);
 
   displayedMonth = new Date(year, month - 1, 1);
 
   saveEvents();
-
   closeEventForm();
 });
 
-
-// ---------- 予定の削除 ----------
 
 deleteEventButton.addEventListener('click', () => {
   if (!editingEventId) return;
@@ -480,12 +333,11 @@ deleteEventButton.addEventListener('click', () => {
   );
 
   saveEvents();
-
   closeEventForm();
 });
 
 
-// ---------- ToDoの追加 ----------
+// ---------- 既存のToDo機能 ----------
 
 todoForm.addEventListener('submit', event => {
   event.preventDefault();
@@ -503,12 +355,9 @@ todoForm.addEventListener('submit', event => {
   todoInput.value = '';
 
   saveAndRenderTodos();
-
   todoInput.focus();
 });
 
-
-// ---------- ToDoの保存 ----------
 
 function saveAndRenderTodos() {
   localStorage.setItem(
@@ -520,8 +369,6 @@ function saveAndRenderTodos() {
 }
 
 
-// ---------- ToDoの表示 ----------
-
 function renderTodos() {
   todoList.replaceChildren();
 
@@ -531,9 +378,7 @@ function renderTodos() {
     item.className =
       'todo-item' + (todo.completed ? ' completed' : '');
 
-    // 完了チェックボックス
     const check = document.createElement('input');
-
     check.type = 'checkbox';
     check.checked = Boolean(todo.completed);
 
@@ -544,19 +389,14 @@ function renderTodos() {
 
     check.addEventListener('change', () => {
       todo.completed = check.checked;
-
       saveAndRenderTodos();
     });
 
-    // ToDoの文字
     const text = document.createElement('span');
-
     text.className = 'todo-text';
     text.textContent = todo.text;
 
-    // 削除ボタン
     const deleteButton = document.createElement('button');
-
     deleteButton.type = 'button';
     deleteButton.className = 'delete-button';
     deleteButton.textContent = '削除';
@@ -575,7 +415,6 @@ function renderTodos() {
     });
 
     item.append(check, text, deleteButton);
-
     todoList.append(item);
   }
 
@@ -583,7 +422,7 @@ function renderTodos() {
 }
 
 
-// ---------- 最初の画面表示 ----------
+// ---------- 初期表示 ----------
 
 renderCalendar();
 renderEvents();
